@@ -1,18 +1,26 @@
 {
-  "name": "DR.PULS - الدليل الطبي",
+  "name": "DR.PULS — الدليل الطبي السوري",
   "short_name": "DR.PULS",
+  "description": "دليل طبي سوري للبحث عن الأطباء والصيدليات والمخابر والمناوبات.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#071314",
-  "theme_color": "#071314",
+  "background_color": "#05121e",
+  "theme_color": "#05121e",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
       "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
