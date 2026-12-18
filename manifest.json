@@ -1,0 +1,23 @@
+{
+  "name": "DR.PULS - الدليل الطبي",
+  "short_name": "DR.PULS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071314",
+  "theme_color": "#071314",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/0d1f21/a3e635?text=DR",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/0d1f21/a3e635?text=DR.PULS",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
