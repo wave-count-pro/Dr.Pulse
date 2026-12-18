@@ -1,898 +1,636 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#05121e" />
-<title>DR.PULS — الدليل الطبي السوري</title>
-<style>
-:root {
---bg: #05121e;
---card: #0a1f33;
---card-2: #0e2942;
---border: rgba(0, 229, 255, 0.16);
---lime: #00e5ff;
---lime-soft: rgba(0, 229, 255, 0.14);
---text: #f1f5f9;
---muted: #8ba3b8;
---danger: #f87171;
---ok: #00e5ff;
-}
-* { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-body {
-margin: 0;
-background: radial-gradient(circle at top, #0c2740 0%, var(--bg) 65%);
-color: var(--text);
-min-height: 100vh;
-padding-bottom: 84px;
-}
-.app-shell {
-max-width: 520px;
-margin: 0 auto;
-padding: 16px 14px 24px;
-}
-.top-bar {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 10px;
-margin-bottom: 14px;
-}
-.brand {
-display: flex;
-align-items: center;
-gap: 8px;
-font-weight: 800;
-font-size: 1.15rem;
-letter-spacing: 0.4px;
-}
-.brand img {
-width: 30px;
-height: 30px;
-border-radius: 8px;
-object-fit: cover;
-}
-.pulse-dot {
-width: 8px; height: 8px; border-radius: 50%;
-background: var(--lime); box-shadow: 0 0 10px var(--lime);
-}
-.auth-pill {
-background: var(--card);
-border: 1px solid var(--border);
-color: var(--text);
-padding: 7px 12px;
-border-radius: 999px;
-font-size: 0.82rem;
-cursor: pointer;
-}
-.auth-pill.logged-in {
-border-color: var(--lime);
-color: var(--lime);
-}
-.card {
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: 16px;
-padding: 14px;
-margin-bottom: 12px;
-}
-.search-box {
-width: 100%;
-background: var(--bg);
-border: 1px solid rgba(255,255,255,0.12);
-color: var(--text);
-padding: 12px 14px;
-border-radius: 12px;
-font-size: 0.95rem;
-outline: none;
-}
-.search-box:focus { border-color: var(--lime); }
-.stats-grid {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 8px;
-margin-top: 10px;
-}
-.stat-box {
-background: var(--card-2);
-border: 1px solid rgba(255,255,255,0.06);
-border-radius: 12px;
-padding: 10px 8px;
-text-align: center;
-cursor: pointer;
-}
-.stat-num { color: var(--lime); font-weight: 800; font-size: 1.15rem; }
-.stat-label { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
-​.section-title {
-display: flex;
-justify-content: space-between;
-align-items: center;
-font-size: 0.95rem;
-font-weight: 700;
-margin: 14px 0 8px;
-}
-.badge {
-display: inline-block;
-padding: 3px 8px;
-border-radius: 999px;
-font-size: 0.72rem;
-background: var(--lime-soft);
-color: var(--lime);
-border: 1px solid rgba(0, 229, 255, 0.35);
-}
-.badge.night {
-background: rgba(56, 189, 248, 0.14);
-color: #7dd3fc;
-border-color: rgba(56, 189, 248, 0.3);
-}
-.filters-row {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 8px;
-margin-bottom: 10px;
-}
-select, .chip-btn {
-background: var(--bg);
-color: var(--text);
-border: 1px solid rgba(255,255,255,0.14);
-border-radius: 10px;
-padding: 8px 8px;
-font-size: 0.8rem;
-outline: none;
-}
-.tabs {
-display: flex;
-gap: 6px;
-margin-bottom: 10px;
-overflow-x: auto;
-}
-.tab-btn {
-flex: 1;
-background: var(--card-2);
-color: var(--muted);
-border: 1px solid transparent;
-border-radius: 10px;
-padding: 8px;
-font-size: 0.8rem;
-font-weight: 700;
-cursor: pointer;
-white-space: nowrap;
-}
-.tab-btn.active {
-background: var(--lime-soft);
-color: var(--lime);
-border-color: var(--lime);
-}
-.entity-card {
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: 14px;
-padding: 12px;
-margin-bottom: 10px;
-cursor: pointer;
-transition: transform 0.12s ease;
-}
-.entity-card:hover { transform: translateY(-1px); }
-.entity-top {
-display: flex;
-justify-content: space-between;
-align-items: flex-start;
-gap: 8px;
-}
-.entity-name { font-weight: 700; font-size: 0.98rem; }
-.entity-sub { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
-.entity-meta {
-display: flex;
-flex-wrap: wrap;
-gap: 8px;
-margin-top: 10px;
-font-size: 0.78rem;
-color: var(--muted);
-}
-.form-group {
-margin-bottom: 12px;
-}
-.form-group label {
-display: block;
-font-size: 0.82rem;
-color: var(--muted);
-margin-bottom: 5px;
-}
-.form-input {
-width: 100%;
-background: var(--bg);
-border: 1px solid rgba(255,255,255,0.12);
-color: var(--text);
-padding: 10px 12px;
-border-radius: 10px;
-font-size: 0.9rem;
-outline: none;
-}
-.form-input:focus { border-color: var(--lime); }
-.btn-primary {
-background: var(--lime);
-color: #05121e;
-border: none;
-border-radius: 10px;
-padding: 10px 14px;
-font-weight: 800;
-font-size: 0.88rem;
-cursor: pointer;
-width: 100%;
-text-align: center;
-}
-.btn-secondary {
-background: var(--card-2);
-color: var(--text);
-border: 1px solid rgba(255,255,255,0.14);
-border-radius: 10px;
-padding: 9px 12px;
-font-size: 0.85rem;
-cursor: pointer;
-}
-.role-selector {
-display: grid;
-grid-template-columns: repeat(2, 1fr);
-gap: 8px;
-margin-bottom: 14px;
-}
-.role-btn {
-background: var(--card-2);
-border: 1px solid rgba(255,255,255,0.1);
-color: var(--muted);
-padding: 10px;
-border-radius: 10px;
-font-size: 0.82rem;
-font-weight: 700;
-cursor: pointer;
-text-align: center;
-}
-.role-btn.active {
-border-color: var(--lime);
-color: var(--lime);
-background: var(--lime-soft);
-}
-.lock-box {
-background: rgba(248, 113, 113, 0.08);
-border: 1px dashed rgba(248, 113, 113, 0.45);
-border-radius: 12px;
-padding: 12px;
-margin-top: 12px;
-text-align: center;
-}
-.phone-revealed {
-background: var(--card-2);
-border: 1px solid var(--lime);
-border-radius: 12px;
-padding: 12px;
-margin-top: 12px;
-color: var(--lime);
-font-weight: 700;
-display: flex;
-justify-content: space-between;
-align-items: center;
-}
-.request-item {
-background: var(--card-2);
-border: 1px solid rgba(255,255,255,0.08);
-border-radius: 12px;
-padding: 10px 12px;
-margin-bottom: 8px;
-font-size: 0.82rem;
-}
-.bottom-nav {
-position: fixed;
-bottom: 0; left: 0; right: 0;
-background: rgba(5, 18, 30, 0.95);
-backdrop-filter: blur(10px);
-border-top: 1px solid var(--border);
-display: flex;
-justify-content: space-around;
-padding: 8px 6px;
-z-index: 20;
-}
-.nav-item {
-background: none;
-border: none;
-color: var(--muted);
-font-size: 0.75rem;
-cursor: pointer;
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 3px;
-}
-.nav-item.active { color: var(--lime); font-weight: 700; }
-.hidden { display: none; }
-.action-btn-group {
-display: flex;
-gap: 8px;
-margin-top: 12px;
-}
-.toast {
-position: fixed;
-top: 16px;
-left: 50%;
-transform: translateX(-50%);
-background: var(--card-2);
-color: var(--lime);
-border: 1px solid var(--lime);
-padding: 10px 16px;
-border-radius: 12px;
-font-size: 0.84rem;
-font-weight: 700;
-z-index: 50;
-box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#05121e" />
+  <title>DR.PULS — الدليل الطبي السوري</title>
+  <style>
+    :root {
+      --bg: #05121e;
+      --card: #0a1f33;
+      --card-2: #0e2942;
+      --border: rgba(0, 229, 255, 0.16);
+      --accent: #00e5ff;
+      --accent-soft: rgba(0, 229, 255, 0.14);
+      --text: #f1f5f9;
+      --muted: #8ba3b8;
+      --ok: #2dd4bf;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0c2740 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .login-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* صندوق البحث والعدادات */
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* قسم الفلترة */
+    .filter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .filter-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .reset-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .select-box {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tabs-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* قائمة البطاقات */
+    .providers-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .provider-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .provider-name {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .provider-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .provider-phone {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-247 {
+      background: rgba(45, 212, 191, 0.14);
+      color: var(--ok);
+      border-color: rgba(45, 212, 191, 0.4);
+    }
+
+    .badge-open {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* الشريط السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(5, 18, 30, 0.95);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: center;
+      padding: 10px 0;
+      z-index: 20;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+  </style>
 </head>
 <body>
-<div id="toastBox" class="toast hidden"></div>
-​<div class="app-shell">
-<div class="top-bar">
-<div class="brand">
-<img src="icon.png" onerror="this.src='https://via.placeholder.com/48/0a1f33/00e5ff?text=DR'" alt="DR.PULS" />
-<span>DR.PULS</span>
-<span class="pulse-dot"></span>
-</div>
-<button id="authToggleBtn" class="auth-pill" onclick="showAuthView()">تسجيل الدخول</button>
-</div>
-​<!-- شاشة الرئيسية والبحث -->
-<div id="view-home">
-<div class="card">
-<input id="globalSearch" class="search-box" type="text" placeholder="ابحث عن طبيب، اختصاص، صيدلية، أو مخبر..." oninput="renderResults()" />
-<div class="stats-grid">
-<div class="stat-box" onclick="setTypeTab('doctor')">
-<div class="stat-num" id="countDoctors">0</div>
-<div class="stat-label">أطباء</div>
-</div>
-<div class="stat-box" onclick="setTypeTab('pharmacy')">
-<div class="stat-num" id="countPharmacies">0</div>
-<div class="stat-label">صيدليات</div>
-</div>
-<div class="stat-box" onclick="setTypeTab('lab')">
-<div class="stat-num" id="countLabs">0</div>
-<div class="stat-label">مخابر</div>
-</div>
-</div>
-</div>
-​<div class="section-title">
-<span>البحث والفلترة اللحظية</span>
-<button class="chip-btn" onclick="resetFilters()">إعادة ضبط</button>
-</div>
-​<div class="filters-row">
-<select id="govSelect" onchange="onGovChange()">
-<option value="">كل المحافظات</option>
-</select>
-<select id="citySelect" onchange="onCityChange()">
-<option value="">كل المدن</option>
-</select>
-<select id="areaSelect" onchange="renderResults()">
-<option value="">كل الأحياء</option>
-</select>
-</div>
-​<div class="filters-row">
-<select id="specSelect" onchange="renderResults()">
-<option value="">كل التخصصات/الخدمات</option>
-</select>
-<button id="nightOnlyBtn" class="chip-btn" onclick="toggleNightOnly()">مناوبة 24/7</button>
-<button id="availOnlyBtn" class="chip-btn" onclick="toggleAvailOnly()">متاح الآن</button>
-</div>
-​<div class="tabs">
-<button class="tab-btn active" data-type="all" onclick="setTypeTab('all')">الكل</button>
-<button class="tab-btn" data-type="doctor" onclick="setTypeTab('doctor')">أطباء</button>
-<button class="tab-btn" data-type="pharmacy" onclick="setTypeTab('pharmacy')">صيدليات</button>
-<button class="tab-btn" data-type="lab" onclick="setTypeTab('lab')">مخابر</button>
-</div>
-​<div id="resultsList"></div>
-</div>
-​<!-- شاشة تفاصيل الجهة -->
-<div id="view-details" class="hidden">
-<button class="btn-secondary" style="margin-bottom: 12px;" onclick="showHome()">← العودة للرئيسية</button>
-<div id="detailsContent" class="card"></div>
-</div>
-​<!-- شاشة الحساب والطلبات وتسجيل الدخول -->
-<div id="view-auth" class="hidden">
-<button class="btn-secondary" style="margin-bottom: 12px;" onclick="showHome()">← العودة</button>
-​<!-- بطاقة المستخدم المسجل -->
-<div id="loggedInPanel" class="card hidden">
-<div style="display:flex;justify-content:space-between;align-items:center;">
-<div>
-<div style="font-weight:800;font-size:1rem;" id="profileNameDisplay">مستخدم موثق</div>
-<div style="color:var(--muted);font-size:0.8rem;" id="profileRoleDisplay">مريض / مراجع</div>
-</div>
-<button class="btn-secondary" onclick="handleLogout()">تسجيل الخروج</button>
-</div>
-​<div style="margin-top:14px;">
-<div style="font-weight:700;font-size:0.9rem;margin-bottom:8px;">الطلبات والحجوزات المسجلة</div>
-<div id="requestsList"></div>
-</div>
-</div>
-​<!-- نموذج الدخول / إنشاء الحساب -->
-<div id="authFormsCard" class="card">
-<h3 id="authTitle" style="margin-top:0;">تسجيل الدخول</h3>
-​<div id="loginForm">
-<div class="form-group">
-<label>رقم الهاتف السوري (+963)</label>
-<input type="tel" id="loginPhone" class="form-input" placeholder="09xxxxxxxx" />
-</div>
-<div class="form-group">
-<label>كلمة المرور</label>
-<input type="password" id="loginPass" class="form-input" placeholder="******" />
-</div>
-<button class="btn-primary" onclick="handleLogin()">دخول</button>
-<p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:14px;">
-ليس لديك حساب؟ <a href="#" style="color:var(--lime);" onclick="toggleAuthMode(true)">إنشاء حساب جديد</a>
-</p>
-</div>
-​<div id="signupForm" class="hidden">
-<div class="role-selector">
-<button class="role-btn active" onclick="setSignupRole('user')">مريض / مراجع</button>
-<button class="role-btn" onclick="setSignupRole('doctor')">طبيب</button>
-<button class="role-btn" onclick="setSignupRole('pharmacy')">صيدلي</button>
-<button class="role-btn" onclick="setSignupRole('lab')">مخبري</button>
-</div>
-​<div class="form-group">
-<label>الاسم الكامل</label>
-<input type="text" id="regName" class="form-input" placeholder="الاسم والكنية" />
-</div>
-<div class="form-group">
-<label>رقم الهاتف السوري</label>
-<input type="tel" id="regPhone" class="form-input" placeholder="09xxxxxxxx" />
-</div>
-​<div id="doctorFields" class="hidden">
-<div class="form-group">
-<label>رقم القيد النقابي</label>
-<input type="text" class="form-input" placeholder="مثال: د-7824 - دمشق" />
-</div>
-<div class="form-group">
-<label>التخصص الطبي</label>
-<input type="text" class="form-input" placeholder="مثال: أمراض القلب والأوعية" />
-</div>
-</div>
-​<div id="pharmacyFields" class="hidden">
-<div class="form-group">
-<label>اسم الصيدلية</label>
-<input type="text" class="form-input" placeholder="صيدلية الشفاء" />
-</div>
-<div class="form-group">
-<label>رقم ترخيص النقابة</label>
-<input type="text" class="form-input" placeholder="رقم الترخيص" />
-</div>
-</div>
-​<div id="labFields" class="hidden">
-<div class="form-group">
-<label>اسم المختبر</label>
-<input type="text" class="form-input" placeholder="مخبر الهدى للتحاليل" />
-</div>
-<div class="form-group">
-<label>ترخيص وزارة الصحة</label>
-<input type="text" class="form-input" placeholder="رقم ترخيص وزارة الصحة" />
-</div>
-</div>
-​<div class="form-group">
-<label>كلمة المرور</label>
-<input type="password" id="regPass" class="form-input" placeholder="******" />
-</div>
-​<button class="btn-primary" onclick="handleSignup()">إنشاء الحساب والتوثيق</button>
-<p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:14px;">
-لديك حساب بالفعل؟ <a href="#" style="color:var(--lime);" onclick="toggleAuthMode(false)">تسجيل الدخول</a>
-</p>
-</div>
-</div>
-</div>
-</div>
-​<nav class="bottom-nav">
-<button class="nav-item active" onclick="showHome()">
-<span>الرئيسية</span>
-</button>
-<button class="nav-item" onclick="quickNightFilter()">
-<span>المناوبات</span>
-</button>
-<button class="nav-item" onclick="showAuthView()">
-<span id="navAuthLabel">حسابي</span>
-</button>
-</nav>
-​<script>
-const SUPABASE_URL = "https://kgdzhnctcfayebwltyqy.supabase.co";
-const SUPABASE_ANON_KEY = "Sb_publishable_7pcM_okfsLF2PCbL4WntNQ_mgYc5VT1";
-​const GEO = {
-"دمشق": {
-"مركز المدينة": ["شارع الجمهورية", "ساحة النجمة", "الصالحية"],
-"المزة": ["المزة فيلات شرقية", "أوتوستراد المزة", "المزة جبل"]
-},
-"ريف دمشق": {
-"جرمانا": ["ساحة الرئيس", "البلدية"],
-"قدسيا": ["الضاحية", "المساكن"]
-},
-"حلب": {
-"الشهباء": ["الجميلية", "السليمانية"]
-}
-};
-​let DATA = [
-{
-id: 1, type: "doctor", name: "د. سامر الحلبي",
-subtitle: "استشاري أمراض القلب والأوعية الدموية — عيادة نبض",
-spec: "أمراض القلب", gov: "دمشق", city: "المزة", area: "المزة فيلات شرقية",
-rating: "4.9", reviews: 142, availableNow: true, night247: false,
-phone: "+963 944 112233", extra: "البورد السوري • إيكو دوبلر • هولتر 24 ساعة"
-},
-{
-id: 2, type: "pharmacy", name: "صيدلية النور المركزية",
-subtitle: "مناوبة ليلية وتوصيل أدوية مزمنة ومستلزمات طبية",
-spec: "مناوبة وصيدلة", gov: "دمشق", city: "مركز المدينة", area: "شارع الجمهورية",
-rating: "4.9", reviews: 185, availableNow: true, night247: true,
-phone: "+963 933 223344", extra: "مناوبة 24/7 • تصوير وصفة طبية • توصيل سريع"
-},
-{
-id: 3, type: "lab", name: "مخبر الهدى للتحاليل الطبية",
-subtitle: "تحاليل هرمونية وجزيئية وسحب منزلي",
-spec: "تحاليل مخبرية", gov: "دمشق", city: "المزة", area: "أوتوستراد المزة",
-rating: "5.0", reviews: 210, availableNow: true, night247: true,
-phone: "+963 933 556677", extra: "ترخيص وزارة الصحة • سحب منزلي 24/7 • نتائج رقمية"
-},
-{
-id: 4, type: "doctor", name: "د. ليلى العمراني",
-subtitle: "استشارية أمراض باطنية — مجمع الشفاء",
-spec: "أمراض باطنية", gov: "ريف دمشق", city: "جرمانا", area: "ساحة الرئيس",
-rating: "4.8", reviews: 96, availableNow: false, night247: false,
-phone: "+963 988 776655", extra: "متابعة حالات مزمنة • استشارات وتشخيص"
-}
-];
-​const ROLE_LABELS = {
-user: "مريض / مراجع",
-doctor: "طبيب",
-pharmacy: "صيدلي",
-lab: "مخبري"
-};
-​let state = {
-isLoggedIn: false,
-userRole: null,
-userName: "",
-typeTab: "all",
-nightOnly: false,
-availOnly: false,
-signupRole: "user",
-requests: []
-};
-​function showToast(msg) {
-const box = document.getElementById("toastBox");
-box.textContent = msg;
-box.classList.remove("hidden");
-clearTimeout(window._toastTimer);
-window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2500);
-}
-​function saveLocal() {
-localStorage.setItem("drpuls_state_v1", JSON.stringify({
-isLoggedIn: state.isLoggedIn,
-userRole: state.userRole,
-userName: state.userName,
-requests: state.requests
-}));
-}
-​function loadLocal() {
-try {
-const raw = localStorage.getItem("drpuls_state_v1");
-if (!raw) return;
-const parsed = JSON.parse(raw);
-state.isLoggedIn = !!parsed.isLoggedIn;
-state.userRole = parsed.userRole || null;
-state.userName = parsed.userName || "";
-state.requests = Array.isArray(parsed.requests) ? parsed.requests : [];
-} catch (e) {}
-}
-​function populateFilters() {
-const govSel = document.getElementById("govSelect");
-const currentGov = govSel.value;
-govSel.innerHTML = <option value="">كل المحافظات</option>;
-const geoSet = {};
-Object.entries(GEO).forEach(([g, cities]) => {
-geoSet[g] = {};
-Object.entries(cities).forEach(([c, areas]) => {
-geoSet[g][c] = [...areas];
-});
-});
-DATA.forEach(d => {
-if (!d.gov) return;
-geoSet[d.gov] = geoSet[d.gov] || {};
-if (d.city) {
-geoSet[d.gov][d.city] = geoSet[d.gov][d.city] || [];
-if (d.area && !geoSet[d.gov][d.city].includes(d.area)) {
-geoSet[d.gov][d.city].push(d.area);
-}
-}
-});
-window._DYNAMIC_GEO = geoSet;
-Object.keys(geoSet).forEach(g => {
-govSel.innerHTML += <option value="${g}">${g}</option>;
-});
-if (currentGov && geoSet[currentGov]) govSel.value = currentGov;
-​const specSel = document.getElementById("specSelect");
-const currentSpec = specSel.value;
-specSel.innerHTML = <option value="">كل التخصصات/الخدمات</option>;
-const specs = [...new Set(DATA.map(d => d.spec).filter(Boolean))];
-specs.forEach(s => {
-specSel.innerHTML += <option value="${s}">${s}</option>;
-});
-if (currentSpec && specs.includes(currentSpec)) specSel.value = currentSpec;
-}
-​async function syncProvidersFromSupabase() {
-try {
-const res = await fetch(${SUPABASE_URL}/rest/v1/providers?select=*, {
-headers: {
-apikey: SUPABASE_ANON_KEY,
-Authorization: Bearer ${SUPABASE_ANON_KEY}
-}
-});
-if (!res.ok) return;
-const rows = await res.json();
-if (!Array.isArray(rows) || !rows.length) return;
-​DATA = rows.map((r, idx) => ({
-id: r.id ?? (idx + 1),
-type: r.type || "doctor",
-name: r.name || "",
-subtitle: r.subtitle || "",
-spec: r.spec || "",
-gov: r.gov || "",
-city: r.city || "",
-area: r.area || "",
-rating: String(r.rating ?? "4.8"),
-reviews: Number(r.reviews ?? 0),
-availableNow: Boolean(r.available_now ?? r.availableNow ?? true),
-night247: Boolean(r.night_247 ?? r.night247 ?? false),
-phone: r.phone || "",
-extra: r.extra || ""
-}));
-​populateFilters();
-updateCounts();
-renderResults();
-} catch (e) {}
-}
-​async function syncRequestToSupabase(entityName, actionLabel) {
-try {
-await fetch(${SUPABASE_URL}/rest/v1/service_requests, {
-method: "POST",
-headers: {
-"Content-Type": "application/json",
-apikey: SUPABASE_ANON_KEY,
-Authorization: Bearer ${SUPABASE_ANON_KEY},
-Prefer: "return=minimal"
-},
-body: JSON.stringify({
-entity_name: entityName,
-action_label: actionLabel,
-user_name: state.userName || "زائر",
-user_role: state.userRole || "user"
-})
-});
-} catch (e) {}
-}
-​async function init() {
-loadLocal();
-populateFilters();
-updateCounts();
-updateAuthUI();
-renderResults();
-await syncProvidersFromSupabase();
-}
-​function updateCounts() {
-document.getElementById("countDoctors").textContent = DATA.filter(d => d.type === "doctor").length;
-document.getElementById("countPharmacies").textContent = DATA.filter(d => d.type === "pharmacy").length;
-document.getElementById("countLabs").textContent = DATA.filter(d => d.type === "lab").length;
-}
-​function onGovChange() {
-const geo = window._DYNAMIC_GEO || GEO;
-const gov = document.getElementById("govSelect").value;
-const citySel = document.getElementById("citySelect");
-const areaSel = document.getElementById("areaSelect");
-citySel.innerHTML = <option value="">كل المدن</option>;
-areaSel.innerHTML = <option value="">كل الأحياء</option>;
-if (gov && geo[gov]) {
-Object.keys(geo[gov]).forEach(c => {
-citySel.innerHTML += <option value="${c}">${c}</option>;
-});
-}
-renderResults();
-}
-​function onCityChange() {
-const geo = window._DYNAMIC_GEO || GEO;
-const gov = document.getElementById("govSelect").value;
-const city = document.getElementById("citySelect").value;
-const areaSel = document.getElementById("areaSelect");
-areaSel.innerHTML = <option value="">كل الأحياء</option>;
-if (gov && city && geo[gov][city]) {
-geo[gov][city].forEach(a => {
-areaSel.innerHTML += <option value="${a}">${a}</option>;
-});
-}
-renderResults();
-}
-​function setTypeTab(type) {
-state.typeTab = type;
-document.querySelectorAll(".tab-btn").forEach(btn => {
-btn.classList.toggle("active", btn.dataset.type === type);
-});
-renderResults();
-}
-​function toggleNightOnly() {
-state.nightOnly = !state.nightOnly;
-document.getElementById("nightOnlyBtn").style.borderColor = state.nightOnly ? "var(--lime)" : "";
-renderResults();
-}
-​function toggleAvailOnly() {
-state.availOnly = !state.availOnly;
-document.getElementById("availOnlyBtn").style.borderColor = state.availOnly ? "var(--lime)" : "";
-renderResults();
-}
-​function quickNightFilter() {
-showHome();
-state.nightOnly = true;
-document.getElementById("nightOnlyBtn").style.borderColor = "var(--lime)";
-renderResults();
-}
-​function resetFilters() {
-document.getElementById("globalSearch").value = "";
-document.getElementById("govSelect").value = "";
-onGovChange();
-document.getElementById("specSelect").value = "";
-state.typeTab = "all";
-state.nightOnly = false;
-state.availOnly = false;
-document.getElementById("nightOnlyBtn").style.borderColor = "";
-document.getElementById("availOnlyBtn").style.borderColor = "";
-setTypeTab("all");
-}
-​function renderResults() {
-const q = document.getElementById("globalSearch").value.trim().toLowerCase();
-const gov = document.getElementById("govSelect").value;
-const city = document.getElementById("citySelect").value;
-const area = document.getElementById("areaSelect").value;
-const spec = document.getElementById("specSelect").value;
-​const filtered = DATA.filter(item => {
-if (state.typeTab !== "all" && item.type !== state.typeTab) return false;
-if (gov && item.gov !== gov) return false;
-if (city && item.city !== city) return false;
-if (area && item.area !== area) return false;
-if (spec && item.spec !== spec) return false;
-if (state.nightOnly && !item.night247) return false;
-if (state.availOnly && !item.availableNow) return false;
-if (q) {
-const hay = ${item.name} ${item.subtitle} ${item.spec} ${item.gov} ${item.city} ${item.area}.toLowerCase();
-if (!hay.includes(q)) return false;
-}
-return true;
-});
-​const list = document.getElementById("resultsList");
-if (!filtered.length) {
-list.innerHTML = <div class="card" style="text-align:center;color:var(--muted);">لا توجد نتائج مطابقة للفلاتر الحالية.</div>;
-return;
-}
-​list.innerHTML = filtered.map(item => <div class="entity-card" onclick="openDetails('${String(item.id).replace(/'/g, "\\'")}')"> <div class="entity-top"> <div> <div class="entity-name">${item.name} <span class="badge">موثق</span></div> <div class="entity-sub">${item.subtitle}</div> </div> ${item.night247 ?<span class="badge night">24/7</span>: (item.availableNow ?<span class="badge">متاح</span>: ``)} </div> <div class="entity-meta"> <span>★ ${item.rating} (${item.reviews})</span> <span>• ${item.gov} - ${item.city} - ${item.area}</span> </div> </div>).join("");
-}
-​function createRequest(entityName, actionLabel) {
-const req = {
-id: Date.now(),
-entity: entityName,
-action: actionLabel,
-time: new Date().toLocaleString("ar-SY")
-};
-state.requests.unshift(req);
-saveLocal();
-renderRequests();
-syncRequestToSupabase(entityName, actionLabel);
-showToast("تم تسجيل الطلب وحفظه في حسابك");
-}
-​function openDetails(id) {
-const item = DATA.find(d => String(d.id) === String(id));
-if (!item) return;
-​document.getElementById("view-home").classList.add("hidden");
-document.getElementById("view-auth").classList.add("hidden");
-document.getElementById("view-details").classList.remove("hidden");
-​const contactHtml = state.isLoggedIn
-? <div class="phone-revealed"> <span>رقم التواصل: ${item.phone}</span> <a href="tel:${item.phone}" class="badge" style="text-decoration:none;cursor:pointer;">اتصال مباشر</a> </div>
-: <div class="lock-box"> <div style="font-size:0.85rem;margin-bottom:8px;">رقم التواصل محجوب للزوار لحماية الخصوصية.</div> <button class="btn-primary" onclick="showAuthView()">تسجيل الدخول لإظهار الرقم</button> </div>;
-​let actionBtnLabel = "حجز موعد فوري";
-if (item.type === "pharmacy") actionBtnLabel = "إرسال وصفة طبية";
-if (item.type === "lab") actionBtnLabel = "طلب سحب عينات منزلي";
-​const actionsHtml =  <div class="action-btn-group"> <button class="btn-primary" onclick="createRequest('${item.name.replace(/'/g, "\\'")}', '${actionBtnLabel}')">${actionBtnLabel}</button> </div>;
-​document.getElementById("detailsContent").innerHTML = <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"> <span class="badge">موثق</span> <span style="color:var(--lime);font-weight:700;">★ ${item.rating} (${item.reviews} تقييم)</span> </div> <h2 style="margin:10px 0 4px;font-size:1.2rem;">${item.name}</h2> <div style="color:var(--muted);font-size:0.88rem;">${item.subtitle}</div> <p style="font-size:0.86rem;line-height:1.6;margin-top:12px;">${item.extra}</p> <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">الموقع: ${item.gov} — ${item.city} — ${item.area}</div> ${contactHtml} ${actionsHtml};
-}
-​function showHome() {
-document.getElementById("view-details").classList.add("hidden");
-document.getElementById("view-auth").classList.add("hidden");
-document.getElementById("view-home").classList.remove("hidden");
-}
-​function showAuthView() {
-document.getElementById("view-home").classList.add("hidden");
-document.getElementById("view-details").classList.add("hidden");
-document.getElementById("view-auth").classList.remove("hidden");
-renderRequests();
-}
-​function toggleAuthMode(toSignup) {
-document.getElementById("authTitle").textContent = toSignup ? "إنشاء حساب جديد متعدد الأدوار" : "تسجيل الدخول";
-document.getElementById("loginForm").classList.toggle("hidden", toSignup);
-document.getElementById("signupForm").classList.toggle("hidden", !toSignup);
-}
-​function setSignupRole(role) {
-state.signupRole = role;
-document.querySelectorAll(".role-btn").forEach(btn => {
-btn.classList.toggle("active", btn.textContent.includes(
-role === "user" ? "مريض" : role === "doctor" ? "طبيب" : role === "pharmacy" ? "صيدلي" : "مخبري"
-));
-});
-document.getElementById("doctorFields").classList.toggle("hidden", role !== "doctor");
-document.getElementById("pharmacyFields").classList.toggle("hidden", role !== "pharmacy");
-document.getElementById("labFields").classList.toggle("hidden", role !== "lab");
-}
-​function handleLogin() {
-const phone = document.getElementById("loginPhone").value.trim();
-if (!phone) {
-showToast("يرجى إدخال رقم الهاتف");
-return;
-}
-state.isLoggedIn = true;
-state.userRole = "user";
-state.userName = "مستخدم (" + phone.slice(-4) + ")";
-saveLocal();
-updateAuthUI();
-renderRequests();
-showToast("تم تسجيل الدخول بنجاح");
-}
-​function handleSignup() {
-const name = document.getElementById("regName").value.trim();
-const phone = document.getElementById("regPhone").value.trim();
-if (!name || !phone) {
-showToast("يرجى ملء الاسم ورقم الهاتف");
-return;
-}
-state.isLoggedIn = true;
-state.userRole = state.signupRole;
-state.userName = name;
-saveLocal();
-updateAuthUI();
-renderRequests();
-showToast("تم إنشاء الحساب وحفظه");
-}
-​function handleLogout() {
-state.isLoggedIn = false;
-state.userRole = null;
-state.userName = "";
-saveLocal();
-updateAuthUI();
-showToast("تم تسجيل الخروج");
-}
-​function renderRequests() {
-const list = document.getElementById("requestsList");
-if (!list) return;
-if (!state.requests.length) {
-list.innerHTML = <div style="color:var(--muted);font-size:0.82rem;">لا توجد طلبات مسجلة حالياً.</div>;
-return;
-}
-list.innerHTML = state.requests.map(r => <div class="request-item"> <div style="font-weight:700;color:var(--lime);">${r.action} — ${r.entity}</div> <div style="color:var(--muted);font-size:0.74rem;margin-top:3px;">${r.time}</div> </div>).join("");
-}
-​function updateAuthUI() {
-const btn = document.getElementById("authToggleBtn");
-const navLabel = document.getElementById("navAuthLabel");
-const loggedPanel = document.getElementById("loggedInPanel");
-const authCard = document.getElementById("authFormsCard");
-​if (state.isLoggedIn) {
-btn.textContent = state.userName.slice(0, 12);
-btn.classList.add("logged-in");
-navLabel.textContent = "حسابي ✓";
-loggedPanel.classList.remove("hidden");
-authCard.classList.add("hidden");
-document.getElementById("profileNameDisplay").textContent = state.userName;
-document.getElementById("profileRoleDisplay").textContent = "الدور: " + (ROLE_LABELS[state.userRole] || "مستخدم");
-} else {
-btn.textContent = "تسجيل الدخول";
-btn.classList.remove("logged-in");
-navLabel.textContent = "حسابي";
-loggedPanel.classList.add("hidden");
-authCard.classList.remove("hidden");
-}
-}
-​init();
-</script>
+  <div class="app-shell">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>DR.PULS</span>
+        <img src="icon-192.png" alt="DR.PULS" onerror="this.style.display='none'" />
+      </div>
+      <button class="login-btn" onclick="alert('سيتم تفعيل حسابات الأطباء والصيدليات في التحديث القادم.')">
+        تسجيل الدخول
+      </button>
+    </header>
+
+    <!-- البحث والعدادات -->
+    <section class="hero-card">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="ابحث عن طبيب، اختصاص، صيدلية، أو مخبر..."
+      />
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="countDoctors" class="stat-num">0</div>
+          <div class="stat-label">أطباء</div>
+        </div>
+        <div class="stat-box">
+          <div id="countPharmacies" class="stat-num">0</div>
+          <div class="stat-label">صيدليات</div>
+        </div>
+        <div class="stat-box">
+          <div id="countLabs" class="stat-num">0</div>
+          <div class="stat-label">مخابر</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- البحث والفلترة -->
+    <section>
+      <div class="filter-header">
+        <h2 class="filter-title">البحث والفلترة اللحظية</h2>
+        <button id="resetBtn" class="reset-btn">إعادة ضبط</button>
+      </div>
+
+      <div class="filters-grid">
+        <select id="govFilter" class="select-box">
+          <option value="">كل المحافظات</option>
+        </select>
+        <select id="cityFilter" class="select-box">
+          <option value="">كل المدن</option>
+        </select>
+        <select id="areaFilter" class="select-box">
+          <option value="">كل الأحياء</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <button id="availableBtn" class="toggle-btn">متاح الآن</button>
+        <button id="shiftBtn" class="toggle-btn">مناوبة 24/7</button>
+        <select id="specFilter" class="select-box">
+          <option value="">كل التخصصات</option>
+        </select>
+      </div>
+
+      <div class="tabs-row">
+        <button class="tab-btn active" data-type="all">الكل</button>
+        <button class="tab-btn" data-type="doctor">أطباء</button>
+        <button class="tab-btn" data-type="pharmacy">صيدليات</button>
+        <button class="tab-btn" data-type="lab">مخابر</button>
+      </div>
+    </section>
+
+    <!-- قائمة المزودين -->
+    <main id="providersList" class="providers-list"></main>
+  </div>
+
+  <!-- الشريط السفلي -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-nav="home">الرئيسية</button>
+      <button class="nav-item" data-nav="shifts">المناوبات</button>
+      <button class="nav-item" data-nav="account">حسابي</button>
+    </div>
+  </nav>
+
+  <script>
+    // 1. البيانات الثابتة — أضف أو عدّل هنا مباشرة
+    const STATIC_PROVIDERS = [
+      {
+        id: "10bdb8a5-39e8-42ee-99c9-859ba4ea",
+        type: "doctor",
+        name: "د. سامر الحلبي",
+        specialty: "طب عام",
+        governorate: "دمشق",
+        city: "دمشق",
+        area: "المرجة",
+        phone: "",
+        is_24_7: false,
+        is_available_now: true
+      },
+      {
+        id: "814c8f7f-44c7-4107-a4bd-f64e26893",
+        type: "doctor",
+        name: "د. ليلى العمراني",
+        specialty: "أطفال",
+        governorate: "ريف دمشق",
+        city: "زملكا",
+        area: "المركز",
+        phone: "",
+        is_24_7: false,
+        is_available_now: true
+      },
+      {
+        id: "b304363d-ac39-4fc1-914d-f721e648a",
+        type: "pharmacy",
+        name: "صيدلية النور المركزية",
+        specialty: "صيدلية",
+        governorate: "دمشق",
+        city: "باب شرقي",
+        area: "الشارع الرئيسي",
+        phone: "",
+        is_24_7: true,
+        is_available_now: true
+      },
+      {
+        id: "fff152be-cb90-4dba-a417-3f257c8fdd5",
+        type: "lab",
+        name: "مخبر الهدى للتحاليل الطبية",
+        specialty: "تحاليل طبية",
+        governorate: "دمشق",
+        city: "شارع الثورة",
+        area: "الوسط",
+        phone: "",
+        is_24_7: false,
+        is_available_now: true
+      }
+    ];
+
+    // 2. حالة الفلاتر
+    let activeType = "all";
+    let onlyAvailable = false;
+    let only247 = false;
+
+    const searchInput = document.getElementById("searchInput");
+    const govFilter = document.getElementById("govFilter");
+    const cityFilter = document.getElementById("cityFilter");
+    const areaFilter = document.getElementById("areaFilter");
+    const specFilter = document.getElementById("specFilter");
+    const availableBtn = document.getElementById("availableBtn");
+    const shiftBtn = document.getElementById("shiftBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const providersList = document.getElementById("providersList");
+
+    const typeLabel = (t) =>
+      t === "doctor" ? "طبيب" : t === "pharmacy" ? "صيدلية" : "مخبر";
+
+    // 3. تعبئة القوائم المنسدلة تلقائياً من البيانات
+    function populateSelect(selectEl, values, defaultLabel) {
+      const unique = [...new Set(values.filter(Boolean))];
+      selectEl.innerHTML = `<option value="">${defaultLabel}</option>` +
+        unique.map((v) => `<option value="${v}">${v}</option>`).join("");
+    }
+
+    function initFilters() {
+      populateSelect(govFilter, STATIC_PROVIDERS.map((p) => p.governorate), "كل المحافظات");
+      populateSelect(cityFilter, STATIC_PROVIDERS.map((p) => p.city), "كل المدن");
+      populateSelect(areaFilter, STATIC_PROVIDERS.map((p) => p.area), "كل الأحياء");
+      populateSelect(specFilter, STATIC_PROVIDERS.map((p) => p.specialty), "كل التخصصات");
+    }
+
+    // 4. تحديث العدادات
+    function updateCounters() {
+      document.getElementById("countDoctors").textContent =
+        STATIC_PROVIDERS.filter((p) => p.type === "doctor").length;
+      document.getElementById("countPharmacies").textContent =
+        STATIC_PROVIDERS.filter((p) => p.type === "pharmacy").length;
+      document.getElementById("countLabs").textContent =
+        STATIC_PROVIDERS.filter((p) => p.type === "lab").length;
+    }
+
+    // 5. عرض النتائج المفلترة
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const gov = govFilter.value;
+      const city = cityFilter.value;
+      const area = areaFilter.value;
+      const spec = specFilter.value;
+
+      const filtered = STATIC_PROVIDERS.filter((p) => {
+        if (activeType !== "all" && p.type !== activeType) return false;
+        if (onlyAvailable && !p.is_available_now) return false;
+        if (only247 && !p.is_24_7) return false;
+        if (gov && p.governorate !== gov) return false;
+        if (city && p.city !== city) return false;
+        if (area && p.area !== area) return false;
+        if (spec && p.specialty !== spec) return false;
+        if (q) {
+          const text = `${p.name} ${p.specialty} ${p.governorate} ${p.city} ${p.area}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        providersList.innerHTML = `<div class="empty-state">لا توجد نتائج مطابقة لبحثك حالياً.</div>`;
+        return;
+      }
+
+      providersList.innerHTML = filtered
+        .map((p) => `
+          <article class="provider-card">
+            <div>
+              <h3 class="provider-name">${p.name}</h3>
+              <div class="provider-meta">
+                ${typeLabel(p.type)} • ${p.specialty}<br />
+                ${p.governorate} — ${p.city}${p.area ? " — " + p.area : ""}
+              </div>
+              ${p.phone ? `<a class="provider-phone" href="tel:${p.phone}">📞 ${p.phone}</a>` : ""}
+            </div>
+            <span class="badge ${p.is_24_7 ? "badge-247" : "badge-open"}">
+              ${p.is_24_7 ? "مناوبة 24/7" : "متاح"}
+            </span>
+          </article>
+        `)
+        .join("");
+    }
+
+    // 6. ربط الأزرار والفلاتر
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeType = btn.dataset.type;
+        render();
+      });
+    });
+
+    availableBtn.addEventListener("click", () => {
+      onlyAvailable = !onlyAvailable;
+      availableBtn.classList.toggle("active", onlyAvailable);
+      render();
+    });
+
+    shiftBtn.addEventListener("click", () => {
+      only247 = !only247;
+      shiftBtn.classList.toggle("active", only247);
+      render();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      govFilter.value = "";
+      cityFilter.value = "";
+      areaFilter.value = "";
+      specFilter.value = "";
+      activeType = "all";
+      onlyAvailable = false;
+      only247 = false;
+      availableBtn.classList.remove("active");
+      shiftBtn.classList.remove("active");
+      document.querySelectorAll(".tab-btn").forEach((b) =>
+        b.classList.toggle("active", b.dataset.type === "all")
+      );
+      render();
+    });
+
+    [searchInput, govFilter, cityFilter, areaFilter, specFilter].forEach((el) => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    // الشريط السفلي
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const nav = btn.dataset.nav;
+        if (nav === "home") {
+          only247 = false;
+          shiftBtn.classList.remove("active");
+          render();
+        } else if (nav === "shifts") {
+          only247 = true;
+          shiftBtn.classList.add("active");
+          render();
+        } else if (nav === "account") {
+          alert("قسم الحسابات قيد التطوير.");
+        }
+      });
+    });
+
+    // التشغيل الأولي
+    initFilters();
+    updateCounters();
+    render();
+  </script>
 </body>
 </html>
