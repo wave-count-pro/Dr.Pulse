@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DR.PULS — الدليل الطبي</title>
+  <style>
+    :root {
+      --bg: #071314;
+      --card: #0d1f21;
+      --card-2: #12292c;
+      --border: rgba(163, 230, 53, 0.16);
+      --lime: #a3e635;
+      --lime-soft: rgba(163, 230, 53, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #f87171;
+      --ok: #4ade80;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0f292b 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+    }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--lime); box-shadow: 0 0 12px var(--lime);
+    }
+    .auth-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .auth-pill.logged-in {
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .search-box {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--lime); }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .stat-num { color: var(--lime); font-weight: 800; font-size: 1.15rem; }
+    .stat-label { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 14px 0 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: var(--lime-soft);
+      color: var(--lime);
+      border: 1px solid rgba(163, 230, 53, 0.3);
+    }
+    .badge.night {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .filters-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    select, .chip-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 8px 8px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--lime-soft);
+      color: var(--lime);
+      border-color: var(--lime);
+    }
+    .entity-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .entity-card:hover { transform: translateY(-1px); }
+    .entity-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .entity-name { font-weight: 700; font-size: 0.98rem; }
+    .entity-sub { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
+    .entity-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .btn-primary {
+      background: var(--lime);
+      color: #071314;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lock-box {
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px dashed rgba(248, 113, 113, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .phone-revealed {
+      background: var(--card-2);
+      border: 1px solid var(--lime);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      color: var(--lime);
+      font-weight: 700;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(7, 19, 20, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 20;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-item.active { color: var(--lime); font-weight: 700; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <span>DR.PULS</span>
+      </div>
+      <button id="authToggleBtn" class="auth-pill" onclick="toggleLogin()">دخول كزائر (حجب الأرقام)</button>
+    </div>
+
+    <!-- شاشة الرئيسية والبحث -->
+    <div id="view-home">
+      <div class="card">
+        <input id="globalSearch" class="search-box" type="text" placeholder="ابحث عن طبيب، اختصاص، صيدلية، أو مخبر..." oninput="renderResults()" />
+        <div class="stats-grid">
+          <div class="stat-box" onclick="setTypeTab('doctor')">
+            <div class="stat-num" id="countDoctors">0</div>
+            <div class="stat-label">أطباء</div>
+          </div>
+          <div class="stat-box" onclick="setTypeTab('pharmacy')">
+            <div class="stat-num" id="countPharmacies">0</div>
+            <div class="stat-label">صيدليات</div>
+          </div>
+          <div class="stat-box" onclick="setTypeTab('lab')">
+            <div class="stat-num" id="countLabs">0</div>
+            <div class="stat-label">مخابر</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>بحث هرمي فوري</span>
+        <button class="chip-btn" onclick="resetFilters()">إعادة ضبط</button>
+      </div>
+
+      <div class="filters-row">
+        <select id="govSelect" onchange="onGovChange()">
+          <option value="">كل المحافظات</option>
+        </select>
+        <select id="citySelect" onchange="onCityChange()">
+          <option value="">كل المدن</option>
+        </select>
+        <select id="areaSelect" onchange="renderResults()">
+          <option value="">كل الأحياء</option>
+        </select>
+      </div>
+
+      <div class="filters-row">
+        <select id="specSelect" onchange="renderResults()">
+          <option value="">كل التخصصات/الخدمات</option>
+        </select>
+        <button id="nightOnlyBtn" class="chip-btn" onclick="toggleNightOnly()">مناوبة 24/7</button>
+        <button id="availOnlyBtn" class="chip-btn" onclick="toggleAvailOnly()">متاح الآن</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-type="all" onclick="setTypeTab('all')">الكل</button>
+        <button class="tab-btn" data-type="doctor" onclick="setTypeTab('doctor')">أطباء</button>
+        <button class="tab-btn" data-type="pharmacy" onclick="setTypeTab('pharmacy')">صيدليات</button>
+        <button class="tab-btn" data-type="lab" onclick="setTypeTab('lab')">مخابر</button>
+      </div>
+
+      <div id="resultsList"></div>
+    </div>
+
+    <!-- شاشة تفاصيل الجهة -->
+    <div id="view-details" class="hidden">
+      <button class="btn-secondary" style="margin-bottom: 12px;" onclick="showHome()">← العودة للنتائج</button>
+      <div id="detailsContent" class="card"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="showHome()">
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-item" onclick="quickNightFilter()">
+      <span>المناوبات</span>
+    </button>
+    <button class="nav-item" onclick="toggleLogin()">
+      <span id="navAuthLabel">حسابي</span>
+    </button>
+  </nav>
+
+  <script>
+    const GEO = {
+      "دمشق": {
+        "مركز المدينة": ["شارع الجمهورية", "ساحة النجمة", "الصالحية"],
+        "المزة": ["المزة فيلات شرقية", "أوتوستراد المزة", "المزة جبل"]
+      },
+      "ريف دمشق": {
+        "جرمانا": ["ساحة الرئيس", "البلدية"],
+        "قدسيا": ["الضاحية", "المساكن"]
+      },
+      "حلب": {
+        "الشهباء": ["الجميلية", "السليمانية"]
+      }
+    };
+
+    const DATA = [
+      {
+        id: 1, type: "doctor", name: "د. سامر الحلبي",
+        subtitle: "استشاري أمراض القلب والأوعية الدموية — عيادة نبض",
+        spec: "أمراض القلب", gov: "دمشق", city: "المزة", area: "المزة فيلات شرقية",
+        rating: "4.9", reviews: 142, availableNow: true, night247: false,
+        phone: "+963 944 112233", extra: "البورد السوري • إيكو دوبلر • هولتر 24 ساعة"
+      },
+      {
+        id: 2, type: "pharmacy", name: "صيدلية النور المركزية",
+        subtitle: "مناوبة ليلية وتوصيل أدوية مزمنة ومستلزمات طبية",
+        spec: "مناوبة وصيدلة", gov: "دمشق", city: "مركز المدينة", area: "شارع الجمهورية",
+        rating: "4.9", reviews: 185, availableNow: true, night247: true,
+        phone: "+963 933 223344", extra: "مناوبة 24/7 • تصوير وصفة طبية • توصيل سريع"
+      },
+      {
+        id: 3, type: "lab", name: "مخبر الهدى للتحاليل الطبية",
+        subtitle: "تحاليل هرمونية وجزيئية وسحب منزلي",
+        spec: "تحاليل مخبرية", gov: "دمشق", city: "المزة", area: "أوتوستراد المزة",
+        rating: "5.0", reviews: 210, availableNow: true, night247: true,
+        phone: "+963 933 556677", extra: "ترخيص وزارة الصحة • سحب منزلي 24/7 • نتائج رقمية"
+      },
+      {
+        id: 4, type: "doctor", name: "د. ليلى العمراني",
+        subtitle: "استشارية أمراض باطنية — مجمع الشفاء",
+        spec: "أمراض باطنية", gov: "ريف دمشق", city: "جرمانا", area: "ساحة الرئيس",
+        rating: "4.8", reviews: 96, availableNow: false, night247: false,
+        phone: "+963 988 776655", extra: "متابعة حالات مزمنة • استشارات وتشخيص"
+      }
+    ];
+
+    let state = {
+      isLoggedIn: false,
+      typeTab: "all",
+      nightOnly: false,
+      availOnly: false
+    };
+
+    function init() {
+      const govSel = document.getElementById("govSelect");
+      Object.keys(GEO).forEach(g => {
+        govSel.innerHTML += `<option value="${g}">${g}</option>`;
+      });
+
+      const specSel = document.getElementById("specSelect");
+      const specs = [...new Set(DATA.map(d => d.spec))];
+      specs.forEach(s => {
+        specSel.innerHTML += `<option value="${s}">${s}</option>`;
+      });
+
+      updateCounts();
+      renderResults();
+    }
+
+    function updateCounts() {
+      document.getElementById("countDoctors").textContent = DATA.filter(d => d.type === "doctor").length;
+      document.getElementById("countPharmacies").textContent = DATA.filter(d => d.type === "pharmacy").length;
+      document.getElementById("countLabs").textContent = DATA.filter(d => d.type === "lab").length;
+    }
+
+    function onGovChange() {
+      const gov = document.getElementById("govSelect").value;
+      const citySel = document.getElementById("citySelect");
+      const areaSel = document.getElementById("areaSelect");
+      citySel.innerHTML = `<option value="">كل المدن</option>`;
+      areaSel.innerHTML = `<option value="">كل الأحياء</option>`;
+      if (gov && GEO[gov]) {
+        Object.keys(GEO[gov]).forEach(c => {
+          citySel.innerHTML += `<option value="${c}">${c}</option>`;
+        });
+      }
+      renderResults();
+    }
+
+    function onCityChange() {
+      const gov = document.getElementById("govSelect").value;
+      const city = document.getElementById("citySelect").value;
+      const areaSel = document.getElementById("areaSelect");
+      areaSel.innerHTML = `<option value="">كل الأحياء</option>`;
+      if (gov && city && GEO[gov][city]) {
+        GEO[gov][city].forEach(a => {
+          areaSel.innerHTML += `<option value="${a}">${a}</option>`;
+        });
+      }
+      renderResults();
+    }
+
+    function setTypeTab(type) {
+      state.typeTab = type;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.type === type);
+      });
+      renderResults();
+    }
+
+    function toggleNightOnly() {
+      state.nightOnly = !state.nightOnly;
+      document.getElementById("nightOnlyBtn").style.borderColor = state.nightOnly ? "var(--lime)" : "";
+      renderResults();
+    }
+
+    function toggleAvailOnly() {
+      state.availOnly = !state.availOnly;
+      document.getElementById("availOnlyBtn").style.borderColor = state.availOnly ? "var(--lime)" : "";
+      renderResults();
+    }
+
+    function quickNightFilter() {
+      showHome();
+      state.nightOnly = true;
+      document.getElementById("nightOnlyBtn").style.borderColor = "var(--lime)";
+      renderResults();
+    }
+
+    function resetFilters() {
+      document.getElementById("globalSearch").value = "";
+      document.getElementById("govSelect").value = "";
+      onGovChange();
+      document.getElementById("specSelect").value = "";
+      state.typeTab = "all";
+      state.nightOnly = false;
+      state.availOnly = false;
+      document.getElementById("nightOnlyBtn").style.borderColor = "";
+      document.getElementById("availOnlyBtn").style.borderColor = "";
+      setTypeTab("all");
+    }
+
+    function renderResults() {
+      const q = document.getElementById("globalSearch").value.trim().toLowerCase();
+      const gov = document.getElementById("govSelect").value;
+      const city = document.getElementById("citySelect").value;
+      const area = document.getElementById("areaSelect").value;
+      const spec = document.getElementById("specSelect").value;
+
+      const filtered = DATA.filter(item => {
+        if (state.typeTab !== "all" && item.type !== state.typeTab) return false;
+        if (gov && item.gov !== gov) return false;
+        if (city && item.city !== city) return false;
+        if (area && item.area !== area) return false;
+        if (spec && item.spec !== spec) return false;
+        if (state.nightOnly && !item.night247) return false;
+        if (state.availOnly && !item.availableNow) return false;
+        if (q) {
+          const hay = `${item.name} ${item.subtitle} ${item.spec} ${item.gov} ${item.city} ${item.area}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const list = document.getElementById("resultsList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">لا توجد نتائج مطابقة للفلاتر الحالية.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => `
+        <div class="entity-card" onclick="openDetails(${item.id})">
+          <div class="entity-top">
+            <div>
+              <div class="entity-name">${item.name} <span class="badge">موثق</span></div>
+              <div class="entity-sub">${item.subtitle}</div>
+            </div>
+            ${item.night247 ? `<span class="badge night">24/7</span>` : (item.availableNow ? `<span class="badge">متاح</span>` : ``)}
+          </div>
+          <div class="entity-meta">
+            <span>★ ${item.rating} (${item.reviews})</span>
+            <span>• ${item.gov} - ${item.city} - ${item.area}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openDetails(id) {
+      const item = DATA.find(d => d.id === id);
+      if (!item) return;
+
+      document.getElementById("view-home").classList.add("hidden");
+      document.getElementById("view-details").classList.remove("hidden");
+
+      const contactHtml = state.isLoggedIn
+        ? `<div class="phone-revealed">رقم التواصل المباشر: ${item.phone}</div>`
+        : `<div class="lock-box">
+             <div style="font-size:0.85rem;margin-bottom:8px;">رقم التواصل محجوب للزوار لحماية الخصوصية.</div>
+             <button class="btn-primary" onclick="toggleLoginAndRefresh(${item.id})">تسجيل الدخول لإظهار الرقم</button>
+           </div>`;
+
+      document.getElementById("detailsContent").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="badge">موثق</span>
+          <span style="color:var(--lime);font-weight:700;">★ ${item.rating} (${item.reviews} تقييم)</span>
+        </div>
+        <h2 style="margin:10px 0 4px;font-size:1.2rem;">${item.name}</h2>
+        <div style="color:var(--muted);font-size:0.88rem;">${item.subtitle}</div>
+        <p style="font-size:0.86rem;line-height:1.6;margin-top:12px;">${item.extra}</p>
+        <div style="font-size:0.82rem;color:var(--muted);">الموقع: ${item.gov} — ${item.city} — ${item.area}</div>
+        ${contactHtml}
+      `;
+    }
+
+    function showHome() {
+      document.getElementById("view-details").classList.add("hidden");
+      document.getElementById("view-home").classList.remove("hidden");
+    }
+
+    function toggleLogin() {
+      state.isLoggedIn = !state.isLoggedIn;
+      const btn = document.getElementById("authToggleBtn");
+      const navLabel = document.getElementById("navAuthLabel");
+      if (state.isLoggedIn) {
+        btn.textContent = "مسجل الدخول (الأرقام ظاهرة)";
+        btn.classList.add("logged-in");
+        navLabel.textContent = "حسابي ✓";
+      } else {
+        btn.textContent = "دخول كزائر (حجب الأرقام)";
+        btn.classList.remove("logged-in");
+        navLabel.textContent = "حسابي";
+      }
+      const detailsVisible = !document.getElementById("view-details").classList.contains("hidden");
+      if (detailsVisible) {
+        const title = document.querySelector("#detailsContent h2")?.textContent;
+        const found = DATA.find(d => d.name === title);
+        if (found) openDetails(found.id);
+      }
+    }
+
+    function toggleLoginAndRefresh(id) {
+      state.isLoggedIn = true;
+      toggleLogin();
+      state.isLoggedIn = true;
+      const btn = document.getElementById("authToggleBtn");
+      btn.textContent = "مسجل الدخول (الأرقام ظاهرة)";
+      btn.classList.add("logged-in");
+      document.getElementById("navAuthLabel").textContent = "حسابي ✓";
+      openDetails(id);
+    }
+
+    init();
+  </script>
+</body>
+</html>
