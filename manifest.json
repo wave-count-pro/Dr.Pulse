@@ -10,12 +10,7 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "https://via.placeholder.com/192/0d1f21/a3e635?text=DR",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "https://via.placeholder.com/512/0d1f21/a3e635?text=DR.PULS",
+      "src": "icon.png",
       "sizes": "512x512",
       "type": "image/png"
     }
