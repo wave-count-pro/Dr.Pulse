@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#071314" />
-  <title>DR.PULS — الدليل الطبي</title>
+  <meta name="theme-color" content="#071314" />
+  <title>DR.PULS — الدليل الطبي السوري</title>
   <style>
     :root {
       --bg: #071314;
@@ -47,9 +47,14 @@
       font-size: 1.15rem;
       letter-spacing: 0.4px;
     }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+    }
     .pulse-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--lime); box-shadow: 0 0 12px var(--lime);
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--lime); box-shadow: 0 0 10px var(--lime);
     }
     .auth-pill {
       background: var(--card);
@@ -185,15 +190,37 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--lime); }
     .btn-primary {
       background: var(--lime);
       color: #071314;
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 10px 14px;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       cursor: pointer;
+      width: 100%;
+      text-align: center;
     }
     .btn-secondary {
       background: var(--card-2);
@@ -203,6 +230,28 @@
       padding: 9px 12px;
       font-size: 0.85rem;
       cursor: pointer;
+    }
+    .role-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .role-btn {
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .role-btn.active {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: var(--lime-soft);
     }
     .lock-box {
       background: rgba(248, 113, 113, 0.08);
@@ -220,6 +269,9 @@
       margin-top: 12px;
       color: var(--lime);
       font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .bottom-nav {
       position: fixed;
@@ -245,16 +297,22 @@
     }
     .nav-item.active { color: var(--lime); font-weight: 700; }
     .hidden { display: none; }
+    .action-btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <div class="top-bar">
       <div class="brand">
-        <span class="pulse-dot"></span>
+        <img src="icon.png" onerror="this.src='https://via.placeholder.com/48/0d1f21/a3e635?text=DR'" alt="DR.PULS" />
         <span>DR.PULS</span>
+        <span class="pulse-dot"></span>
       </div>
-      <button id="authToggleBtn" class="auth-pill" onclick="toggleLogin()">دخول كزائر (حجب الأرقام)</button>
+      <button id="authToggleBtn" class="auth-pill" onclick="showAuthView()">تسجيل الدخول</button>
     </div>
 
     <!-- شاشة الرئيسية والبحث -->
@@ -278,7 +336,7 @@
       </div>
 
       <div class="section-title">
-        <span>بحث هرمي فوري</span>
+        <span>البحث والفلترة اللحظية</span>
         <button class="chip-btn" onclick="resetFilters()">إعادة ضبط</button>
       </div>
 
@@ -314,8 +372,95 @@
 
     <!-- شاشة تفاصيل الجهة -->
     <div id="view-details" class="hidden">
-      <button class="btn-secondary" style="margin-bottom: 12px;" onclick="showHome()">← العودة للنتائج</button>
+      <button class="btn-secondary" style="margin-bottom: 12px;" onclick="showHome()">← العودة للرئيسية</button>
       <div id="detailsContent" class="card"></div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول وإنشاء الحساب -->
+    <div id="view-auth" class="hidden">
+      <button class="btn-secondary" style="margin-bottom: 12px;" onclick="showHome()">← العودة</button>
+      <div class="card">
+        <h3 id="authTitle" style="margin-top:0;">تسجيل الدخول</h3>
+        
+        <div id="loginForm">
+          <div class="form-group">
+            <label>رقم الهاتف السوري (+963)</label>
+            <input type="tel" id="loginPhone" class="form-input" placeholder="09xxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور</label>
+            <input type="password" id="loginPass" class="form-input" placeholder="******" />
+          </div>
+          <button class="btn-primary" onclick="handleLogin()">دخول</button>
+          <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:14px;">
+            ليس لديك حساب؟ <a href="#" style="color:var(--lime);" onclick="toggleAuthMode(true)">إنشاء حساب جديد</a>
+          </p>
+        </div>
+
+        <div id="signupForm" class="hidden">
+          <div class="role-selector">
+            <button class="role-btn active" onclick="setSignupRole('user')">مريض / مراجع</button>
+            <button class="role-btn" onclick="setSignupRole('doctor')">طبيب</button>
+            <button class="role-btn" onclick="setSignupRole('pharmacy')">صيدلي</button>
+            <button class="role-btn" onclick="setSignupRole('lab')">مخبري</button>
+          </div>
+
+          <div class="form-group">
+            <label>الاسم الكامل</label>
+            <input type="text" id="regName" class="form-input" placeholder="الاسم والكنية" />
+          </div>
+          <div class="form-group">
+            <label>رقم الهاتف السوري</label>
+            <input type="tel" id="regPhone" class="form-input" placeholder="09xxxxxxxx" />
+          </div>
+          
+          <!-- حقول خاصة بالطبيب -->
+          <div id="doctorFields" class="hidden">
+            <div class="form-group">
+              <label>رقم القيد النقابي</label>
+              <input type="text" class="form-input" placeholder="مثال: د-7824 - دمشق" />
+            </div>
+            <div class="form-group">
+              <label>التخصص الطبي</label>
+              <input type="text" class="form-input" placeholder="مثال: أمراض القلب والأوعية" />
+            </div>
+          </div>
+
+          <!-- حقول خاصة بالصيدلي -->
+          <div id="pharmacyFields" class="hidden">
+            <div class="form-group">
+              <label>اسم الصيدلية</label>
+              <input type="text" class="form-input" placeholder="صيدلية الشفاء" />
+            </div>
+            <div class="form-group">
+              <label>رقم ترخيص النقابة</label>
+              <input type="text" class="form-input" placeholder="رقم الترخيص" />
+            </div>
+          </div>
+
+          <!-- حقول خاصة بالمخبري -->
+          <div id="labFields" class="hidden">
+            <div class="form-group">
+              <label>اسم المختبر</label>
+              <input type="text" class="form-input" placeholder="مخبر الهدى للتحاليل" />
+            </div>
+            <div class="form-group">
+              <label>ترخيص وزارة الصحة</label>
+              <input type="text" class="form-input" placeholder="رقم ترخيص وزارة الصحة" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>كلمة المرور</label>
+            <input type="password" id="regPass" class="form-input" placeholder="******" />
+          </div>
+
+          <button class="btn-primary" onclick="handleSignup()">إنشاء الحساب والتوثيق</button>
+          <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:14px;">
+            لديك حساب بالفعل؟ <a href="#" style="color:var(--lime);" onclick="toggleAuthMode(false)">تسجيل الدخول</a>
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -326,7 +471,7 @@
     <button class="nav-item" onclick="quickNightFilter()">
       <span>المناوبات</span>
     </button>
-    <button class="nav-item" onclick="toggleLogin()">
+    <button class="nav-item" onclick="showAuthView()">
       <span id="navAuthLabel">حسابي</span>
     </button>
   </nav>
@@ -379,9 +524,12 @@
 
     let state = {
       isLoggedIn: false,
+      userRole: null,
+      userName: "",
       typeTab: "all",
       nightOnly: false,
-      availOnly: false
+      availOnly: false,
+      signupRole: "user"
     };
 
     function init() {
@@ -467,122 +615,4 @@
       document.getElementById("specSelect").value = "";
       state.typeTab = "all";
       state.nightOnly = false;
-      state.availOnly = false;
-      document.getElementById("nightOnlyBtn").style.borderColor = "";
-      document.getElementById("availOnlyBtn").style.borderColor = "";
-      setTypeTab("all");
-    }
-
-    function renderResults() {
-      const q = document.getElementById("globalSearch").value.trim().toLowerCase();
-      const gov = document.getElementById("govSelect").value;
-      const city = document.getElementById("citySelect").value;
-      const area = document.getElementById("areaSelect").value;
-      const spec = document.getElementById("specSelect").value;
-
-      const filtered = DATA.filter(item => {
-        if (state.typeTab !== "all" && item.type !== state.typeTab) return false;
-        if (gov && item.gov !== gov) return false;
-        if (city && item.city !== city) return false;
-        if (area && item.area !== area) return false;
-        if (spec && item.spec !== spec) return false;
-        if (state.nightOnly && !item.night247) return false;
-        if (state.availOnly && !item.availableNow) return false;
-        if (q) {
-          const hay = `${item.name} ${item.subtitle} ${item.spec} ${item.gov} ${item.city} ${item.area}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const list = document.getElementById("resultsList");
-      if (!filtered.length) {
-        list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">لا توجد نتائج مطابقة للفلاتر الحالية.</div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(item => `
-        <div class="entity-card" onclick="openDetails(${item.id})">
-          <div class="entity-top">
-            <div>
-              <div class="entity-name">${item.name} <span class="badge">موثق</span></div>
-              <div class="entity-sub">${item.subtitle}</div>
-            </div>
-            ${item.night247 ? `<span class="badge night">24/7</span>` : (item.availableNow ? `<span class="badge">متاح</span>` : ``)}
-          </div>
-          <div class="entity-meta">
-            <span>★ ${item.rating} (${item.reviews})</span>
-            <span>• ${item.gov} - ${item.city} - ${item.area}</span>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function openDetails(id) {
-      const item = DATA.find(d => d.id === id);
-      if (!item) return;
-
-      document.getElementById("view-home").classList.add("hidden");
-      document.getElementById("view-details").classList.remove("hidden");
-
-      const contactHtml = state.isLoggedIn
-        ? `<div class="phone-revealed">رقم التواصل المباشر: ${item.phone}</div>`
-        : `<div class="lock-box">
-             <div style="font-size:0.85rem;margin-bottom:8px;">رقم التواصل محجوب للزوار لحماية الخصوصية.</div>
-             <button class="btn-primary" onclick="toggleLoginAndRefresh(${item.id})">تسجيل الدخول لإظهار الرقم</button>
-           </div>`;
-
-      document.getElementById("detailsContent").innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span class="badge">موثق</span>
-          <span style="color:var(--lime);font-weight:700;">★ ${item.rating} (${item.reviews} تقييم)</span>
-        </div>
-        <h2 style="margin:10px 0 4px;font-size:1.2rem;">${item.name}</h2>
-        <div style="color:var(--muted);font-size:0.88rem;">${item.subtitle}</div>
-        <p style="font-size:0.86rem;line-height:1.6;margin-top:12px;">${item.extra}</p>
-        <div style="font-size:0.82rem;color:var(--muted);">الموقع: ${item.gov} — ${item.city} — ${item.area}</div>
-        ${contactHtml}
-      `;
-    }
-
-    function showHome() {
-      document.getElementById("view-details").classList.add("hidden");
-      document.getElementById("view-home").classList.remove("hidden");
-    }
-
-    function toggleLogin() {
-      state.isLoggedIn = !state.isLoggedIn;
-      const btn = document.getElementById("authToggleBtn");
-      const navLabel = document.getElementById("navAuthLabel");
-      if (state.isLoggedIn) {
-        btn.textContent = "مسجل الدخول (الأرقام ظاهرة)";
-        btn.classList.add("logged-in");
-        navLabel.textContent = "حسابي ✓";
-      } else {
-        btn.textContent = "دخول كزائر (حجب الأرقام)";
-        btn.classList.remove("logged-in");
-        navLabel.textContent = "حسابي";
-      }
-      const detailsVisible = !document.getElementById("view-details").classList.contains("hidden");
-      if (detailsVisible) {
-        const title = document.querySelector("#detailsContent h2")?.textContent;
-        const found = DATA.find(d => d.name === title);
-        if (found) openDetails(found.id);
-      }
-    }
-
-    function toggleLoginAndRefresh(id) {
-      state.isLoggedIn = true;
-      toggleLogin();
-      state.isLoggedIn = true;
-      const btn = document.getElementById("authToggleBtn");
-      btn.textContent = "مسجل الدخول (الأرقام ظاهرة)";
-      btn.classList.add("logged-in");
-      document.getElementById("navAuthLabel").textContent = "حسابي ✓";
-      openDetails(id);
-    }
-
-    init();
-  </script>
-</body>
-</html>
+      state.avail
